@@ -9,9 +9,17 @@ def read_file():
             data.append(x.replace('\n', ''))
     return data
 
-def part1():
+def find_occurences(data: list):
     ids = dict()
-    data = read_file()
+    for x in data:
+        if not x in ids:
+            ids[x] = 1
+        else:
+            ids[x] += 1
+    return ids
+
+def part1(data):
+    ids = find_occurences(data)
     for x in data:
         if not x in ids:
             ids[x] = 1
@@ -31,14 +39,8 @@ def part1():
     return score
         
 
-def part2():
-    ids = dict()
-    data = read_file()
-    for x in data:
-        if not x in ids:
-            ids[x] = 1
-        else:
-            ids[x] += 1
+def part2(data):
+    ids = find_occurences(data)
 
     sort = dict(sorted(ids.items(),
                        key=lambda item: item[1], reverse=False))
@@ -53,6 +55,8 @@ def part2():
     return score
                  
 if __name__ == "__main__":
-    print(part1())
-    print(part2())
+    
+    data = read_file()
+    print(part1(data))
+    print(part2(data))
     
