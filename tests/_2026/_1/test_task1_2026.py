@@ -1,6 +1,6 @@
 """Tests for _2026/_1/part1.py functions."""
 
-from _2026._1.part1 import part1, part2
+from _2026._1.main import part1, part2
 
 
 EXAMPLE_IDS = [
