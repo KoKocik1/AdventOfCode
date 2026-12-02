@@ -29,9 +29,7 @@ class Position:
         return self.row == other.row and self.col == other.col
     
     def __ne__(self, other: object) -> bool:
-        if not isinstance(other, Position):
-            return False
-        return self.row != other.row or self.col != other.col
+        return not self.__eq__(other)
     
     def __hash__(self) -> int:
         """Make Position hashable so it can be used in sets and as dictionary keys."""
