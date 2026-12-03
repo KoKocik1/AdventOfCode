@@ -38,8 +38,8 @@ def part1(data: list[list[str]]) -> int:
     count = 0
     for row in range(len(data) - 1):
         for col in range(len(data[row]) - 1):
-            if is_tree(data,row,col):
-                count += find_corners(data,row,col)
+            if is_tree(data, row, col):
+                count += find_corners(data, row, col)
     return count
     
 
@@ -47,9 +47,9 @@ def part2(data: list[list[str]]) -> int:
     count = 0
     for row in range(len(data) - 1):
         for col in range(len(data[row]) - 1):
-            if is_tree(data,row,col):
+            if is_tree(data, row, col):
                 count += find_corners(data, row, col)
-                count += find_corners_rotated(data,row,col)
+                count += find_corners_rotated(data, row, col)
     return count
                  
 if __name__ == "__main__":
