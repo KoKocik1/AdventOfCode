@@ -45,29 +45,41 @@ def normalise(input):
         
 
 def calculate_step(act_level, score, options, steps):
-    #if act_level == 0:
-        # for first in CAN_BE_FIRST:
-        #     return BUTTONS[first]()
     steps.add(score)
     
     if act_level == 3:
         return
-    else:
-        act_level += 1
-        for o in options:
-            time = BUTTONS[o[0]](score, **o[1])
-            calculate_step(act_level, time, options, steps)
     
+    act_level += 1
+    for o in options:
+        time = BUTTONS[o[0]](score, **o[1])
+        calculate_step(act_level, time, options, steps)
+
+
+def calculate_step2(score, options, steps):
+
+    calculations = []
+    calculations.append(score)
+    
+    for calculation in calculations:
+        for o in options:
+            time = BUTTONS[o[0]](calculation, **o[1])
+            if time not in steps:
+                calculations.append(time)
+                steps.add(time)
     
 def part1(data: list[list[str]]) -> int:
     steps = set()
     calculate_step(0, 0, data, steps)
-    steps = sorted(steps)
+    # steps = sorted(steps)
     return sum(steps)
     
 
 def part2(data: list[list[str]]) -> int:
-    return 0
+    steps = set()
+    calculate_step2(0, data, steps)
+    # steps = sorted(steps)
+    return sum(steps)
                  
 if __name__ == "__main__":
     data = normalise(read_file())

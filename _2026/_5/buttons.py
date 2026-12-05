@@ -11,6 +11,9 @@ def click_A(act_number, **kwargs):
     
     if act_number == 0:
         return A
+    
+    if act_number > 999:
+        return A
 
     return int(str(act_number)+str(A))
 
@@ -21,7 +24,12 @@ def click_A(act_number, **kwargs):
 
 def click_multiplyA(act_number, **kwargs):
     A = kwargs['a']
-    return act_number * A
+    new_number = act_number * A
+    
+    if new_number>9999:
+        return A
+    
+    return new_number
 
 # [/A]: When pressed, divides the displayed value by A, rounded down.
 # If the screen currently shows 118, pushing[/7] would change the value to 16
@@ -48,11 +56,15 @@ def click_AtoB(act_number, **kwargs):
 
 def click_oct(act_number, **kwargs):
     oct = ''
+    start_value = act_number
     while True:
         oct += str(act_number % 8)
         act_number = math.floor(act_number / 8)
         if act_number == 0:
-            return int(oct[::-1])
+            new_number = int(oct[::-1])
+            if new_number > 9999:
+                return start_value
+            return new_number
 
 # [bksp]: When pressed, removes the rightmost digit of the displayed value.
 # (If the displayed value only had one digit, the value becomes 0 instead.)
