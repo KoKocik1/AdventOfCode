@@ -33,7 +33,7 @@ def prepare_combinations(code, options):
 def find_pattern(data):
     for i in range(1, len(data)+1):
         length = len(data)
-        options = list(data.replace('?', ''))
+        options = set(data.replace('?', ''))
         full = math.floor(length / i)
         mod = length % i
         code = data[:i]
@@ -49,22 +49,65 @@ def find_pattern(data):
                     continue
                 if pattern[index]!=d:
                     no_match=True
-                    
+                    if data[index]!='?':
+                        skip = True
+                        break
+                        
+            if skip:
+                break
+            
             if not no_match:
                 return int(i)
             
     return 1
-        
+
+
+def find_pattern_part2(data):
+    for i in range(1, len(data)+1):
+        code = data[:i]
+        code_size = len(code)
+        how_many_questions = code.count('?')
+        question_chars = list('?'*how_many_questions)
+        solution = True
+        question_counter = -1
+        for index, d in enumerate(data):
+            
+            mod = index % code_size
+            if code[mod] == "?":
+                question_counter += 1
+            if d == '?':
+                continue
+            
+            if code[mod] == "?":
+                question_pos = question_counter % how_many_questions
+                if question_chars[question_pos] == "?":
+                    question_chars[question_pos] = d
+                else:
+                    if question_chars[question_pos] != d:
+                        solution = False
+                        break
+            else:       
+                if code[mod] != d:
+                    solution = False
+                    break
+                
+        if solution:
+            return int(i)
+
+    return 1
 
 def part1(data: list[list[str]]) -> int:
    return sum(find_pattern(d) for d in data)
     
 
 def part2(data: list[list[str]]) -> int:
-    return 0
+    one_line = ''
+    for d in data:
+        one_line += d
+    return find_pattern_part2(one_line)
                  
 if __name__ == "__main__":
     data = read_file()
-    print(part1(data))
+    #print(part1(data))
     print(part2(data))
     
