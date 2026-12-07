@@ -19,10 +19,8 @@ BUTTONS = {
     '->': click_AtoB,
     '/': click_divideA
 }
-CAN_BE_FIRST = ['', '->']
 
 def normalise(input):
-    #  [re.sub(r'[0-9]+', '', i) for i in input]
     output = []
     for value in input:
         args = {}
@@ -71,14 +69,12 @@ def calculate_step2(score, options, steps):
 def part1(data: list[list[str]]) -> int:
     steps = set()
     calculate_step(0, 0, data, steps)
-    # steps = sorted(steps)
     return sum(steps)
     
 
 def part2(data: list[list[str]]) -> int:
     steps = set()
     calculate_step2(0, data, steps)
-    # steps = sorted(steps)
     return sum(steps)
                  
 if __name__ == "__main__":

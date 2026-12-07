@@ -13,7 +13,7 @@ def click_A(act_number, **kwargs):
         return A
     
     if act_number > 999:
-        return A
+        return act_number
 
     return int(str(act_number)+str(A))
 
@@ -27,7 +27,7 @@ def click_multiplyA(act_number, **kwargs):
     new_number = act_number * A
     
     if new_number>9999:
-        return A
+        return act_number
     
     return new_number
 
@@ -82,20 +82,20 @@ def click_bksp(act_number, **kwargs):
 
 if __name__ == "__main__":
     print("Click A")
-    print(click_A(0,3)==3)
-    print(click_A(3, 3) == 33)
+    print(click_A(0,**{'a':3})==3)
+    print(click_A(3, **{'a': 3}) == 33)
     
     print("Multiply A")
-    print(click_multiplyA(0,11)==0)
-    print(click_multiplyA(123, 11)==1353)
+    print(click_multiplyA(0, **{'a': 11}) == 0)
+    print(click_multiplyA(123, **{'a': 11}) == 1353)
 
     print("Divide A")
-    print(click_divideA(118, 7) == 16)
-    print(click_divideA(16, 7) == 2)
+    print(click_divideA(118, **{'a': 7}) == 16)
+    print(click_divideA(16, **{'a': 7}) == 2)
 
     print("A->B")
-    print(click_AtoB(101, 1, 8) == 808)
-    print(click_AtoB(0, 0, 8) == 8)
+    print(click_AtoB(101, **{'a': 1, 'b': 8}) == 808)
+    print(click_AtoB(0, **{'a': 0, 'b': 8}) == 8)
 
     print("oct")
     print(click_oct(123) == 173)
