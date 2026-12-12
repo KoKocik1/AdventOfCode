@@ -1,7 +1,7 @@
 from multiprocessing import connection
 
 class Node:
-    
+    value = None
     deep_lvl = None
     
     def __init__(self, values):
