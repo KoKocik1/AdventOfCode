@@ -50,18 +50,14 @@ def get_to_visit_2(robot: Position, board: Board):
     to_visit = []
     player = Player(board, Directions.RIGHT)
     new_positions = player.get_near_positions(robot)
-    is_shield = 0
     for p in new_positions:
         if board.is_character_at_position(p, PATH) or board.is_character_at_position(p, ROBOT):
             to_visit.append(p)
         elif board.is_character_at_position(p, WALL):
-            if board.is_character_at_position(robot, SHIELD):
-                is_shield = 1
             to_visit.append(robot)
         elif board.is_character_at_position(p, SHIELD):
             to_visit.append(p)
-            is_shield = 1
-    return to_visit, is_shield
+    return to_visit
         
     
 def find_path(board, robot):
@@ -83,33 +79,22 @@ def find_path(board, robot):
 def find_paths(board, robots):
     number_of_robots = len(robots)
     act_step = 0
-    robot_positions = [ {} for _ in range(number_of_robots)]
     to_visit = []
-    all_robots_finish = [0 for _ in range(number_of_robots)]
     all_robot_visited_combinations = set()
-    directives = ""
-    for index, r in enumerate(robots):
-        robot_positions[index][r] = act_step
-    to_visit.append((robots, act_step, directives))
+    to_visit.append((robots, act_step))
     
     pos_all_str = "".join([f"{p.col}_{p.row}|" for p in robots])
     all_robot_visited_combinations.add(pos_all_str)
 
-    for tv, act_s, direc in to_visit:
+    for tv, act_s in to_visit:
         new_to_visit_all = []
         act_step = act_s + 1
-        directives = direc
         
         for idx in range(number_of_robots):
             p = tv[idx]
-            has_shield = 0
-            
-            # act_step = robot_positions[idx][p] + 1
-            new_to_visit, include_shield = get_to_visit_2(
+            new_to_visit = get_to_visit_2(
                 p, board)
-            has_shield += include_shield
             new_to_visit_all.extend(new_to_visit)
-            all_robots_finish[idx] = has_shield
         
         for direction in range(4):
             all_new_pos = []
@@ -126,7 +111,7 @@ def find_paths(board, robots):
                 
                 all_robot_visited_combinations.add(pos_all_str)
                 to_visit.append(
-                    (all_new_pos, act_step, directives+CODE[direction]))
+                    (all_new_pos, act_step))
                 
                 # koncowy warunek
                 finish = True
@@ -135,17 +120,8 @@ def find_paths(board, robots):
                         finish = False
                 #if sum(val for val in all_robots_finish) == number_of_robots:
                 if finish:
-                    print(directives+CODE[direction])
+                    print(f"Part: {act_step}")
                     return act_step
-                
-                
-                
-                    
-            
-            
-            
-            
-    
     
 def part1(boards: list[Board]) -> int:
     
