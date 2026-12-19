@@ -2,6 +2,7 @@ from math import prod
 import copy
 from pathlib import Path
 from helpers import Board, Player, Directions, PlayerBoard, Position
+import heapq
 
 data_file = Path(__file__).parent / 'data.txt'
 
@@ -33,12 +34,22 @@ def separate(data: list[list[str]]) -> list[Board]:
     return boards
 
 
+def get_to_visit_all(positions: dict[Position], robot: Position, board: Board):
+    to_visit = []
+    player = Player(board, Directions.RIGHT)
+    new_positions = player.get_near_positions(robot)
+    for p in new_positions:
+        if board.is_character_at_position(p, PATH) or board.is_character_at_position(p, SHIELD) or board.is_character_at_position(p, ROBOT):
+            if p not in positions:
+                to_visit.append(p)
+    return to_visit
+
 def get_to_visit(positions: dict[Position], robot: Position, board: Board):
     to_visit = []
     player = Player(board, Directions.RIGHT)
     new_positions = player.get_near_positions(robot)
     for p in new_positions:
-        if board.is_character_at_position(p, PATH):
+        if board.is_character_at_position(p, PATH) or board.is_character_at_position(p, ROBOT):
             if p not in positions:
                 to_visit.append(p)
         if board.is_character_at_position(p, SHIELD):
@@ -64,37 +75,55 @@ def find_path(board, robot):
     act_step = 0
     positions = {}
     positions[robot] = act_step
-    visited = []
-    to_visit = [(robot, visited)]
-    for p, past in to_visit:
+    to_visit = [robot]
+    for p in to_visit:
         act_step = positions[p]
-        new_past = copy.deepcopy(past)
-        new_past.append(p)
         new_to_visit = get_to_visit(positions, p, board)
         if type(new_to_visit) is list:
             for v in new_to_visit:
                 positions[v] = act_step + 1  
-                to_visit.append((v, new_past))
+                to_visit.append(v)
         else:
-            new_past.append(new_to_visit)
-            return act_step + 1, new_past
+            return act_step + 1
+    return 0
 
 
-def find_paths(board, robots, paths):
+def mark_paths(board, robot, positions):
+    act_step = 0
+    positions[robot] = act_step
+    to_visit = [robot]
+    for p in to_visit:
+        act_step = positions[p]
+        new_to_visit = get_to_visit_all(positions, p, board)
+        for v in new_to_visit:
+            positions[v] = act_step + 1
+            to_visit.append(v)
+    
+    return positions
+
+def calculate_distance(robots, positions):
+    distance = []
+    for r in robots:
+        distance.append(positions[r])          
+    return max(distance)
+
+def find_paths(board, robots, positions):
     number_of_robots = len(robots)
     act_step = 0
     to_visit = []
+    counter = 0
     all_robot_visited_combinations = set()
-    to_visit.append((robots, act_step))
+    heapq.heappush(to_visit, (act_step +
+                   calculate_distance(robots, positions), act_step, counter, robots))
     
+    counter += 1
     pos_all_str = "".join([f"{p.col}_{p.row}|" for p in robots])
     all_robot_visited_combinations.add(pos_all_str)
 
     while to_visit:
-        # tutaj posortowac wg nowego klucza ktorym jest odleglosc
+        # tutaj posortowac wg nowego klucza ktorym jest odleglosc, aktualny step
         # przeslalem path tutaj, w momencie dodawania obliczyc odleglosc wszystkich robotow od shield
-        to_visit.sort(key=lambda x: x.split("keyword")[0], reverse=True)
-        tv, act_s = to_visit.popleft()
+        _, act_s, _, tv = heapq.heappop(to_visit)
         new_to_visit_all = []
         act_step = act_s + 1
         
@@ -118,8 +147,9 @@ def find_paths(board, robots, paths):
             if pos_all_str not in all_robot_visited_combinations:
                 
                 all_robot_visited_combinations.add(pos_all_str)
-                to_visit.append(
-                    (all_new_pos, act_step))
+                heapq.heappush(to_visit, 
+                               (act_step+calculate_distance(all_new_pos, positions), act_step, counter,  all_new_pos))
+                counter += 1
                 
                 # koncowy warunek
                 finish = True
@@ -132,33 +162,32 @@ def find_paths(board, robots, paths):
                     return act_step
     
 def part1(boards: list[Board]) -> int:
-    best_paths = {}
     all_paths_scores = 1
-    for idx, board in enumerate(boards):
-        best_paths[idx] = []
+    for board in boards:
         robots = board.find_all_character_positions(ROBOT)
         shortest_paths = 0
         for robot in robots:
-            shortest_path, path = find_path(board, robot)
-            best_paths[idx].append(path)
+            shortest_path = find_path(board, robot)
             shortest_paths += shortest_path
-        # shortest_paths = sum(find_path(board, robot) for robot in robots)
         all_paths_scores *= shortest_paths
-    return all_paths_scores, best_paths
+    return all_paths_scores
     
 
-def part2(boards: list[Board], paths) -> int:
+def part2(boards: list[Board]) -> int:
     all_paths_scores = 1
     for idx, board in enumerate(boards):
         robots = board.find_all_character_positions(ROBOT)
-        shortest_paths = find_paths(board, robots, paths[idx])
+        shields = board.find_all_character_positions(SHIELD)
+        positions = {}
+        for s in shields:
+            mark_paths(board, s, positions)
+        shortest_paths = find_paths(board, robots, positions)
         all_paths_scores *= shortest_paths
     return all_paths_scores
                  
 if __name__ == "__main__":
     data = read_file()
     boards = separate(data)
-    score, paths = part1(boards)
-    print(score)
-    print(part2(boards, paths))
+    print(part1(boards))
+    print(part2(boards))
     
