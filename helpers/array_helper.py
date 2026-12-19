@@ -125,6 +125,8 @@ class Board:
 
     def is_out_of_board(self, position: Position) -> bool:
         """Check if a position is outside the board boundaries."""
+        if not position:
+            return True
         return (position.row < 0 or position.row >= self.get_column_length() or
                 position.col < 0 or position.col >= self.get_row_length())
 
@@ -206,7 +208,33 @@ class Player:
         if self.board.is_out_of_board(new_position):
             return None
         return new_position
+    
+    def get_near_positions(self, current_position: Position) -> Position | None:
+        """Move one step in the current direction from the given position."""
+        positions = []
+        for x in range(4):
+            pos = self.move(current_position)
+            if pos:
+                positions.append(pos)
+            self.turn_right()
+        return positions
 
     def is_valid_position(self, position: Position, character: str) -> bool:
         """Check if position does NOT contain the specified character."""
         return not self.board.is_character_at_position(position, character)
+    
+class PlayerBoard:
+    def __init__(self, board: Board, player: Player):
+        self.board = board
+        self.player = player
+        self.positions = {}
+    
+    def find_near_characters(self, point: Position):
+        self.positions[Directions.UP] = self.board.get_character(self.player.move(point))
+        self.player.turn_right()
+        self.positions[Directions.RIGHT] = self.board.get_character(self.player.move(point))
+        self.player.turn_right()
+        self.positions[Directions.DOWN]=self.board.get_character(self.player.move(point))
+        self.player.turn_right()
+        self.positions[Directions.LEFT]=self.board.get_character(self.player.move(point))
+        self.player.turn_right()
