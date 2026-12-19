@@ -64,19 +64,23 @@ def find_path(board, robot):
     act_step = 0
     positions = {}
     positions[robot] = act_step
-    to_visit = [robot]
-    for p in to_visit:
+    visited = []
+    to_visit = [(robot, visited)]
+    for p, past in to_visit:
         act_step = positions[p]
+        new_past = copy.deepcopy(past)
+        new_past.append(p)
         new_to_visit = get_to_visit(positions, p, board)
         if type(new_to_visit) is list:
             for v in new_to_visit:
                 positions[v] = act_step + 1  
-                to_visit.append(v)
+                to_visit.append((v, new_past))
         else:
-            return act_step + 1
+            new_past.append(new_to_visit)
+            return act_step + 1, new_past
 
 
-def find_paths(board, robots):
+def find_paths(board, robots, paths):
     number_of_robots = len(robots)
     act_step = 0
     to_visit = []
@@ -86,7 +90,11 @@ def find_paths(board, robots):
     pos_all_str = "".join([f"{p.col}_{p.row}|" for p in robots])
     all_robot_visited_combinations.add(pos_all_str)
 
-    for tv, act_s in to_visit:
+    while to_visit:
+        # tutaj posortowac wg nowego klucza ktorym jest odleglosc
+        # przeslalem path tutaj, w momencie dodawania obliczyc odleglosc wszystkich robotow od shield
+        to_visit.sort(key=lambda x: x.split("keyword")[0], reverse=True)
+        tv, act_s = to_visit.popleft()
         new_to_visit_all = []
         act_step = act_s + 1
         
@@ -118,32 +126,39 @@ def find_paths(board, robots):
                 for x in all_new_pos:
                     if not board.is_character_at_position(x, SHIELD):
                         finish = False
-                #if sum(val for val in all_robots_finish) == number_of_robots:
+
                 if finish:
                     print(f"Part: {act_step}")
                     return act_step
     
 def part1(boards: list[Board]) -> int:
-    
+    best_paths = {}
     all_paths_scores = 1
-    for board in boards:
+    for idx, board in enumerate(boards):
+        best_paths[idx] = []
         robots = board.find_all_character_positions(ROBOT)
-        shortest_paths = sum(find_path(board, robot) for robot in robots)
+        shortest_paths = 0
+        for robot in robots:
+            shortest_path, path = find_path(board, robot)
+            best_paths[idx].append(path)
+            shortest_paths += shortest_path
+        # shortest_paths = sum(find_path(board, robot) for robot in robots)
         all_paths_scores *= shortest_paths
-    return all_paths_scores
+    return all_paths_scores, best_paths
     
 
-def part2(boards: list[Board]) -> int:
+def part2(boards: list[Board], paths) -> int:
     all_paths_scores = 1
-    for board in boards:
+    for idx, board in enumerate(boards):
         robots = board.find_all_character_positions(ROBOT)
-        shortest_paths = find_paths(board, robots)
+        shortest_paths = find_paths(board, robots, paths[idx])
         all_paths_scores *= shortest_paths
     return all_paths_scores
                  
 if __name__ == "__main__":
     data = read_file()
     boards = separate(data)
-    print(part1(boards))
-    print(part2(boards))
+    score, paths = part1(boards)
+    print(score)
+    print(part2(boards, paths))
     
