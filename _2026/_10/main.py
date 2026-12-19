@@ -10,6 +10,12 @@ PATH = "."
 SHIELD = "S"
 WALL = "#"
 
+CODE = {
+    0: "R",
+    1: "D",
+    2: "L",
+    3: "U"
+}
 
 def read_file() -> list[list[str]]:
     with data_file.open() as f:
@@ -40,36 +46,22 @@ def get_to_visit(positions: dict[Position], robot: Position, board: Board):
     return to_visit
 
 
-def get_to_visit_2(robot: Position, board: Board, visited_positions):
+def get_to_visit_2(robot: Position, board: Board):
     to_visit = []
     player = Player(board, Directions.RIGHT)
     new_positions = player.get_near_positions(robot)
     is_shield = 0
-    # -1 moved to a position from the past
-    # 0 wall so stayed on the same position
-    # 1 move to a new pos
-    moved = []
-    # to_visit_unique = set()
     for p in new_positions:
         if board.is_character_at_position(p, PATH) or board.is_character_at_position(p, ROBOT):
             to_visit.append(p)
-            if p in visited_positions:
-                moved.append(-1)
-            else:
-                moved.append(1)
         elif board.is_character_at_position(p, WALL):
+            if board.is_character_at_position(robot, SHIELD):
+                is_shield = 1
             to_visit.append(robot)
-            moved.append(0)
         elif board.is_character_at_position(p, SHIELD):
             to_visit.append(p)
             is_shield = 1
-            if p in visited_positions:
-                moved.append(-1)
-            else:
-                moved.append(1)
-    # for v in to_visit_unique:
-    #     to_visit.append(v)
-    return to_visit, is_shield, moved
+    return to_visit, is_shield
         
     
 def find_path(board, robot):
@@ -95,57 +87,58 @@ def find_paths(board, robots):
     to_visit = []
     all_robots_finish = [0 for _ in range(number_of_robots)]
     all_robot_visited_combinations = set()
+    directives = ""
     for index, r in enumerate(robots):
         robot_positions[index][r] = act_step
-    to_visit.append((robots, copy.deepcopy(robot_positions)))
+    to_visit.append((robots, act_step, directives))
     
     pos_all_str = "".join([f"{p.col}_{p.row}|" for p in robots])
     all_robot_visited_combinations.add(pos_all_str)
 
-    for tv, robot_positions in to_visit:
+    for tv, act_s, direc in to_visit:
         new_to_visit_all = []
-        moved_all = []
-        #robot_positions = copy.deepcopy(rp)
+        act_step = act_s + 1
+        directives = direc
         
         for idx in range(number_of_robots):
             p = tv[idx]
             has_shield = 0
             
-            act_step = robot_positions[idx][p] + 1
-            new_to_visit, include_shield, moved = get_to_visit_2(
-                p, board, robot_positions[idx])
+            # act_step = robot_positions[idx][p] + 1
+            new_to_visit, include_shield = get_to_visit_2(
+                p, board)
             has_shield += include_shield
             new_to_visit_all.extend(new_to_visit)
-            moved_all.extend(moved)
             all_robots_finish[idx] = has_shield
         
-        # koncowy warunek
-        if sum(val for val in all_robots_finish) == number_of_robots:
-            return act_step
-        
-        # obsluga czy robot moze sie ruszyc
-        
         for direction in range(4):
-            # all_new_moves = []
             all_new_pos = []
-            # someone_moved = False
-            # someone_reached_new_pos = False
             # sprawdzenie czy w konkretnym kiedunku ruszyl sie chodz jeden robot
             # lub czy przynajmniej jeden robot trafil na nowa pozycje
             for idx in range(number_of_robots):
                 pos_to_check = direction+(4*idx)
-                # move_val = moved_all[pos_to_check]
-                # all_new_moves.append(move_val)
                 
                 pos_all = new_to_visit_all[pos_to_check]
                 all_new_pos.append(pos_all)
+                
             pos_all_str = "".join([f"{p.col}_{p.row}|" for p in all_new_pos])
             if pos_all_str not in all_robot_visited_combinations:
+                
                 all_robot_visited_combinations.add(pos_all_str)
-                for idx, v in enumerate(all_new_pos):
-                    new_rp = copy.deepcopy(robot_positions)
-                    new_rp[idx][v] = act_step
-                to_visit.append((all_new_pos, new_rp))
+                to_visit.append(
+                    (all_new_pos, act_step, directives+CODE[direction]))
+                
+                # koncowy warunek
+                finish = True
+                for x in all_new_pos:
+                    if not board.is_character_at_position(x, SHIELD):
+                        finish = False
+                #if sum(val for val in all_robots_finish) == number_of_robots:
+                if finish:
+                    print(directives+CODE[direction])
+                    return act_step
+                
+                
                 
                     
             
