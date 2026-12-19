@@ -1,4 +1,5 @@
 from math import prod
+import copy
 from pathlib import Path
 from helpers import Board, Player, Directions, PlayerBoard, Position
 
@@ -50,7 +51,7 @@ def get_to_visit_2(robot: Position, board: Board, visited_positions):
     moved = []
     # to_visit_unique = set()
     for p in new_positions:
-        if board.is_character_at_position(p, PATH):
+        if board.is_character_at_position(p, PATH) or board.is_character_at_position(p, ROBOT):
             to_visit.append(p)
             if p in visited_positions:
                 moved.append(-1)
@@ -91,33 +92,31 @@ def find_paths(board, robots):
     number_of_robots = len(robots)
     act_step = 0
     robot_positions = [ {} for _ in range(number_of_robots)]
-    to_visit = [ [] for _ in range(number_of_robots)]
+    to_visit = []
     all_robots_finish = [0 for _ in range(number_of_robots)]
     all_robot_visited_combinations = set()
     for index, r in enumerate(robots):
         robot_positions[index][r] = act_step
-        to_visit[index].append(r)
+    to_visit.append((robots, copy.deepcopy(robot_positions)))
     
     pos_all_str = "".join([f"{p.col}_{p.row}|" for p in robots])
     all_robot_visited_combinations.add(pos_all_str)
 
-    while True:
+    for tv, robot_positions in to_visit:
         new_to_visit_all = []
         moved_all = []
+        #robot_positions = copy.deepcopy(rp)
         
         for idx in range(number_of_robots):
-            points = to_visit[idx]
+            p = tv[idx]
             has_shield = 0
-            for p in points:
-                act_step = robot_positions[idx][p] + 1
-                new_to_visit, include_shield, moved = get_to_visit_2(
-                    p, board, robot_positions[idx])
-                has_shield += include_shield
-                # for v in new_to_visit:
-                #     robot_positions[idx][v] = act_step
-                #     to_visit[idx].append(v)
-                new_to_visit_all.extend(new_to_visit)
-                moved_all.extend(moved)
+            
+            act_step = robot_positions[idx][p] + 1
+            new_to_visit, include_shield, moved = get_to_visit_2(
+                p, board, robot_positions[idx])
+            has_shield += include_shield
+            new_to_visit_all.extend(new_to_visit)
+            moved_all.extend(moved)
             all_robots_finish[idx] = has_shield
         
         # koncowy warunek
@@ -144,8 +143,9 @@ def find_paths(board, robots):
             if pos_all_str not in all_robot_visited_combinations:
                 all_robot_visited_combinations.add(pos_all_str)
                 for idx, v in enumerate(all_new_pos):
-                    robot_positions[idx][v] = act_step
-                    to_visit[idx].append(v)
+                    new_rp = copy.deepcopy(robot_positions)
+                    new_rp[idx][v] = act_step
+                to_visit.append((all_new_pos, new_rp))
                 
                     
             
